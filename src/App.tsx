@@ -42,6 +42,11 @@ type PortalSnapshot={
 };
 function portalDate(value:string){return value?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'}).format(new Date(value)):'—'}
 function portalMoney(value:number){return Number(value||0).toLocaleString('fa-IR')}
+const DEVICE_FINGERPRINT_KEY='hojreh38.device-fingerprint.v1';
+function getDeviceFingerprint(){let value=localStorage.getItem(DEVICE_FINGERPRINT_KEY);if(!value){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);value=Array.from(bytes).map(x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(DEVICE_FINGERPRINT_KEY,value)}return value}
+function getAuthSessionId(accessToken:string){try{const segment=accessToken.split('.')[1];const payload=JSON.parse(atob(segment.replace(/-/g,'+').replace(/_/g,'/')));return typeof payload.session_id==='string'?payload.session_id:null}catch{return null}}
+function getDevicePlatform(){const ua=navigator.userAgent.toLowerCase();if(/android/.test(ua))return 'android';if(/iphone|ipad|ipod/.test(ua))return 'ios';if(/windows/.test(ua))return 'windows';return 'web'}
+
 function CounterpartyPortal({token}:{token:string}){
  const [snapshot,setSnapshot]=useState<PortalSnapshot|null>(null);
  const [phone,setPhone]=useState('');
@@ -126,6 +131,7 @@ function AuthenticatedApp() {
     return ()=>subscription.unsubscribe()
   },[])
   useEffect(()=>{if(session) void load()},[session,load])
+  useEffect(()=>{if(!session||!supabase||!tenantId||authorized!==true)return;let cancelled=false;(async()=>{try{const authSessionId=getAuthSessionId(session.access_token);if(!authSessionId)throw new Error('شناسه نشست ورود پیدا نشد');const {error}=await supabase.rpc('register_current_device',{p_tenant_id:tenantId,p_device_fingerprint:getDeviceFingerprint(),p_device_name:navigator.userAgent.slice(0,150),p_platform:getDevicePlatform(),p_auth_session_id:authSessionId});if(error)throw error}catch(error){if(!cancelled){notify('این نشست یا دستگاه مجاز نیست: '+(error instanceof Error?error.message:'خطای ثبت دستگاه'));await supabase.auth.signOut();setSession(null)}}})();return()=>{cancelled=true}},[session?.access_token,authorized,tenantId])
   const totals = useMemo(()=>({
     activeWaybills:waybills.filter(x=>['open','partially_sold'].includes(x.status)).length,
     remaining:waybills.filter(x=>['open','partially_sold'].includes(x.status)).reduce((s,x)=>s+Number(x.remaining_weight_kg||0),0),
