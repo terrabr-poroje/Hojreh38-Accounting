@@ -200,7 +200,7 @@ function Modal({title,close,children}:{title:string;close:()=>void;children:Reac
 function partyType(t:string){return ({supplier:'صاحب بار',buyer:'خریدار',both:'خریدار / تأمین‌کننده',other:'سایر'} as Record<string,string>)[t]||t}
 function unitName(t:string){return ({kg:'کیلوگرم',crate:'سبد',carton:'کارتن',piece:'عدد',box:'جعبه'} as Record<string,string>)[t]||t}
 function statusName(t:string){return ({open:'باز',partially_sold:'در حال فروش',sold_out:'اتمام موجودی',closed:'تسویه / بسته',cancelled:'لغو'} as Record<string,string>)[t]||t}
-function checkStatus(t:string){return ({in_circulation:'در جریان',collected:'وصول‌شده',bounced:'برگشتی',endorsed:'واگذار‌شده',returned:'عودت‌شده',paid:'پرداخت‌شده',voided:'باطل'} as Record<string,string>)[t]||t}
+function checkStatus(t:string){return ({in_circulation:'در جریان',collected:'وصول‌شده',bounced:'برگشتی',endorsed:'واگذار‌شده',transferred:'واگذار‌شده',returned:'عودت‌شده',returned_to_issuer:'عودت به صادرکننده',paid:'پرداخت‌شده',voided:'باطل'} as Record<string,string>)[t]||t}
 function invoiceStatus(t:string){return ({unpaid:'پرداخت‌نشده',partial:'پرداخت بخشی',paid:'تسویه‌شده',refunded:'مسترد'} as Record<string,string>)[t]||t}
 function accountType(t:string){return ({cash:'صندوق',bank:'بانک',pos:'کارت‌خوان',safe:'صندوق امن',petty_cash:'تنخواه'} as Record<string,string>)[t]||t}
 export default App
