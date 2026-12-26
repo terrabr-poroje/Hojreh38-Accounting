@@ -24,7 +24,7 @@ end;
 $$;
 
 create or replace function public.finalize_consignment_clearance(
- p_consignment_id uuid,p_note text
+ p_consignment_id uuid,p_note text default null
 ) returns void language plpgsql
 set search_path = public, private, pg_temp
 as $$
