@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const sql = readFileSync(
-  new URL('../supabase/migrations/20261226211000_fix_identity_generated_document_numbers.sql', import.meta.url),
+  new URL('../supabase/migrations/20261226212000_fix_generated_sales_amount_columns.sql', import.meta.url),
   'utf8',
 );
 const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
@@ -14,9 +14,10 @@ test('sale RPC requires active tenant staff membership and permission', () => {
   assert.match(sql, /private\.has_tenant_permission\(p_tenant_id,\s*'consignment_sales',\s*'create'\)/i);
 });
 
-test('sale RPC lets the identity column generate sale_no', () => {
+test('sale RPC lets identity and generated amount columns calculate themselves', () => {
   assert.match(sql, /insert into public\.consignment_sales\s*\(\s*tenant_id,\s*consignment_id,\s*consignment_item_id/i);
   assert.doesNotMatch(sql, /nextval\('public\.consignment_sales_sale_no_seq'\)/i);
+  assert.doesNotMatch(sql, /gross_amount\s*,\s*status/i);
 });
 
 test('sale RPC validates consignment and item tenant ownership and stock', () => {
