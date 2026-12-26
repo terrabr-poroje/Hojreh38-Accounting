@@ -19,3 +19,7 @@ test('cash movements lock account and reject dates inside a closed day',()=>{
  assert.ok(guardSql.includes("at time zone 'Asia/Tehran'"));
  assert.ok(guardSql.includes('روز مالی این حساب بسته شده است'));
 });
+
+test('closed-day guard covers every update to posted cash movements',()=>{
+ assert.ok(guardSql.includes('before insert or update of cash_account_id'));
+});
