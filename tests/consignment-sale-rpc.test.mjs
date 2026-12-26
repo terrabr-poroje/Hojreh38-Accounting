@@ -12,6 +12,12 @@ test('sale RPC requires active staff membership and tenant-scoped waybill and it
  assert.match(sql,/id=p_consignment_item_id and consignment_id=p_consignment_id and tenant_id=p_tenant_id/i);
 });
 
+test('sale RPC explicitly supplies required tenant and serial columns',()=>{
+ assert.match(sql,/sale_no, tenant_id, consignment_id, consignment_item_id/i);
+ assert.match(sql,/nextval\\('public\\.consignment_sales_sale_no_seq'\\)/i);
+ assert.match(sql,/p_tenant_id, p_consignment_id, p_consignment_item_id/i);
+});
+
 test('sale RPC records posted sale through stock-triggered ledger table',()=>{
  assert.match(sql,/insert into public\.consignment_sales/i);
  assert.match(sql,/v_weight\*v_price,'posted'/i);
