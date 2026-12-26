@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const sql=readFileSync(new URL('../supabase/migrations/20261226321000_owned_purchase_intake.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261227000100_owned_purchase_intake.sql',import.meta.url),'utf8');
 
 test('owned purchase intake is tenant-scoped, permission-gated and idempotent',()=>{
  assert.match(sql,/private\.is_tenant_member\(p_tenant_id\)/i);
