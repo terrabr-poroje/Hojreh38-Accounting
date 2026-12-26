@@ -7,7 +7,7 @@ test('staff management only links existing users and prevents manager escalation
  assert.match(sql,/p_role_code not in \('accountant','seller','cashier','warehouse','custom'\)/i);
  assert.match(sql,/p_user_id=auth\.uid\(\)/i);
  assert.match(sql,/role_code='manager'/i);
- assert.match(sql,/references auth\.users/i) === false;
+ assert.doesNotMatch(sql,/references auth\.users/i);
 });
 
 test('staff role and active status stay synchronized across membership and profile',()=>{
