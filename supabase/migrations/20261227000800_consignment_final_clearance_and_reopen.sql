@@ -55,8 +55,10 @@ begin
  end if;
 
  select coalesce(sum(round(cs.gross_amount-cs.discount_amount,2)),0),
-  coalesce(sum(case when cs.commission_percent_rate>0 then round((cs.gross_amount-cs.discount_amount)*cs.commission_percent_rate/100,2)
-    else round(cs.weight_kg*cs.commission_per_kg+cs.units*cs.commission_per_unit,2) end),0)
+  coalesce(sum(case when cs.use_consignment_commission then
+    case when cs.commission_percent_rate>0 then round((cs.gross_amount-cs.discount_amount)*cs.commission_percent_rate/100,2)
+    else round(cs.weight_kg*cs.commission_per_kg+cs.units*cs.commission_per_unit,2) end
+    else 0 end),0)
  into v_sales_net,v_commission
  from public.consignment_sales cs where cs.tenant_id=c.tenant_id and cs.consignment_id=c.id and cs.status='posted';
 
@@ -66,9 +68,11 @@ begin
  select coalesce(sum(s.amount),0) into v_prior_paid from public.settlements s
  where s.tenant_id=c.tenant_id and s.consignment_id=c.id and s.party_id=c.owner_party_id and s.direction='pay_to_party';
 
- select coalesce(sum(srl.amount - case when cs.commission_percent_rate>0
-   then round(srl.amount*cs.commission_percent_rate/100,2)
-   else round(srl.weight_kg*cs.commission_per_kg+srl.quantity*cs.commission_per_unit,2) end),0)
+ select coalesce(sum(srl.amount - case when cs.use_consignment_commission then
+   case when cs.commission_percent_rate>0
+     then round(srl.amount*cs.commission_percent_rate/100,2)
+     else round(srl.weight_kg*cs.commission_per_kg+srl.quantity*cs.commission_per_unit,2) end
+   else 0 end),0)
  into v_returned_owner_share
  from public.sales_return_lines srl
  join public.sales_returns sr on sr.id=srl.return_id and sr.tenant_id=srl.tenant_id
