@@ -33,3 +33,9 @@ test('return documents are immutable to public role',()=>{
  assert.ok(sql.includes('revoke all on function public.record_sales_return'));
  assert.ok(sql.includes('from public'));
 });
+
+test('labor deduction is applied only after returned goods total is known',()=>{
+ const fix=readFileSync(new URL('../supabase/migrations/20261226282000_fix_return_labor_constraint_order.sql',import.meta.url),'utf8');
+ assert.ok(fix.includes("nullif(trim(p_reason),''),0,0,0,'posted'"));
+ assert.ok(fix.includes('labor_deduction=v_labor'));
+});
