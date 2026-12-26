@@ -8,7 +8,7 @@ test('owner settlement locks referenced cash accounts in stable order',()=>{
 test('owner settlement aggregates split payments by account and validates cash availability',()=>{
  assert.ok(sql.includes('v_requested'));
  assert.ok(sql.includes('v_available'));
- assert.ok(sql.includes('group by (value->>'cash_account_id')::uuid'));
+ assert.ok(sql.includes("group by (value->>'cash_account_id')::uuid"));
  assert.ok(sql.includes('موجودی حساب تسویه کافی نیست'));
 });
 test('owner settlement continues to post cash movements and balanced journal',()=>{
