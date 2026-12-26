@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const sql=readFileSync(new URL('../supabase/migrations/20261226328000_consignment_final_clearance_and_reopen.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261227000800_consignment_final_clearance_and_reopen.sql',import.meta.url),'utf8');
 
 test('final clearance requires zero item stock, zero owner due and paid freight',()=>{
  assert.match(sql,/sum\(ci\.remaining_weight_kg\)/i);
