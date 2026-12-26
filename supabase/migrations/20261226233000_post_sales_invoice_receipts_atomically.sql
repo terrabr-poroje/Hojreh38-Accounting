@@ -236,8 +236,8 @@ begin
         else 'partial' end,
       version_no = si.version_no + 1
   where si.id in (
-    select distinct (a->>'invoice_id')::uuid
-    from jsonb_array_elements(coalesce(p_allocations, '[]'::jsonb)) a
+    select distinct (x.value->>'invoice_id')::uuid
+    from jsonb_array_elements(coalesce(p_allocations, '[]'::jsonb)) as x(value)
   ) and si.tenant_id = p_tenant_id;
 
   -- The complete receipt credits customer receivables, including any unallocated party balance.
