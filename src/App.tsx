@@ -21,7 +21,8 @@ const nav: {id:Tab;label:string;icon:typeof LayoutDashboard}[] = [
   {id:'dashboard',label:'داشبورد',icon:LayoutDashboard},{id:'waybills',label:'بارنامه‌ها',icon:Truck},{id:'invoices',label:'فاکتورها',icon:FileText},{id:'checks',label:'چک‌ها',icon:ClipboardList},{id:'settlements',label:'تسویه‌ها',icon:ArrowLeftRight},{id:'parties',label:'اشخاص',icon:Users},{id:'products',label:'کالاها',icon:Apple},{id:'finance',label:'صندوق و بانک',icon:Wallet},{id:'reports',label:'گزارش‌ها',icon:FileText},{id:'settings',label:'تنظیمات',icon:Settings},
 ]
 const money = (n:number) => new Intl.NumberFormat('fa-IR').format(Math.round(n || 0)) + ' ریال'
-const faDate = (s:string) => new Intl.DateTimeFormat('fa-IR',{dateStyle:'short'}).format(new Date(s))\nconst todayTehran = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+const faDate = (s:string) => new Intl.DateTimeFormat('fa-IR',{dateStyle:'short'}).format(new Date(s))
+const todayTehran = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 function App() {
   const [session,setSession] = useState<Session|null>(null)
   const [authLoading,setAuthLoading] = useState(true)
