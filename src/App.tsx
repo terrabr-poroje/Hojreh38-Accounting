@@ -21,7 +21,7 @@ const nav: {id:Tab;label:string;icon:typeof LayoutDashboard}[] = [
   {id:'dashboard',label:'داشبورد',icon:LayoutDashboard},{id:'waybills',label:'بارنامه‌ها',icon:Truck},{id:'invoices',label:'فاکتورها',icon:FileText},{id:'checks',label:'چک‌ها',icon:ClipboardList},{id:'settlements',label:'تسویه‌ها',icon:ArrowLeftRight},{id:'parties',label:'اشخاص',icon:Users},{id:'products',label:'کالاها',icon:Apple},{id:'finance',label:'صندوق و بانک',icon:Wallet},{id:'reports',label:'گزارش‌ها',icon:FileText},{id:'settings',label:'تنظیمات',icon:Settings},
 ]
 const money = (n:number) => new Intl.NumberFormat('fa-IR').format(Math.round(n || 0)) + ' ریال'
-const faDate = (s:string) => new Intl.DateTimeFormat('fa-IR',{dateStyle:'short'}).format(new Date(s))
+const faDate = (s:string) => new Intl.DateTimeFormat('fa-IR',{dateStyle:'short'}).format(new Date(s))\nconst todayTehran = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 function App() {
   const [session,setSession] = useState<Session|null>(null)
   const [authLoading,setAuthLoading] = useState(true)
@@ -43,7 +43,7 @@ function App() {
   const [transferForm,setTransferForm] = useState({from_cash_account_id:'',to_cash_account_id:'',amount:'',notes:''})
   const [generalVoucherForm,setGeneralVoucherForm] = useState({voucher_type:'payment',category_account_id:'',party_id:'',amount:'',description:'',parts:[{payment_method:'cash',cash_account_id:'',amount:'',reference_number:''}]})
   const [returnForm,setReturnForm] = useState({invoice_id:'',allocation_id:'',weight_kg:'',quantity:'0',stock_destination:'source',labor_deduction:'0',reason:''})
-  const [selectedParty,setSelectedParty] = useState<Party|null>(null); const [partyLedger,setPartyLedger] = useState<PartyLedgerRow[]>([]); const [ledgerFrom,setLedgerFrom] = useState(''); const [ledgerTo,setLedgerTo] = useState(''); const [trialBalance,setTrialBalance] = useState<TrialBalanceRow[]>([]); const [reportFrom,setReportFrom] = useState(''); const [reportTo,setReportTo] = useState(''); const [pettyFundForm,setPettyFundForm] = useState({fund_name:'',cash_account_id:'',ceiling_amount:'',responsible_user_id:''}); const [cashClosureForm,setCashClosureForm] = useState({cash_account_id:'',closure_date:new Date().toISOString().slice(0,10),counted_balance:'',notes:''})
+  const [selectedParty,setSelectedParty] = useState<Party|null>(null); const [partyLedger,setPartyLedger] = useState<PartyLedgerRow[]>([]); const [ledgerFrom,setLedgerFrom] = useState(''); const [ledgerTo,setLedgerTo] = useState(''); const [trialBalance,setTrialBalance] = useState<TrialBalanceRow[]>([]); const [reportFrom,setReportFrom] = useState(''); const [reportTo,setReportTo] = useState(''); const [pettyFundForm,setPettyFundForm] = useState({fund_name:'',cash_account_id:'',ceiling_amount:'',responsible_user_id:''}); const [cashClosureForm,setCashClosureForm] = useState({cash_account_id:'',closure_date:todayTehran(),counted_balance:'',notes:''})
   const [settings,setSettings] = useState<{business_name:string;default_commission_percent:number}|null>(null)
   const [userName,setUserName] = useState(''); const [authorized,setAuthorized] = useState<boolean|null>(null)
   const notify = (s:string) => { setNotice(s); window.setTimeout(()=>setNotice(''),4500) }
