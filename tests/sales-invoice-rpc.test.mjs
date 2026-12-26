@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const sql = readFileSync(
-  new URL('../supabase/migrations/20261226203000_fix_sales_invoice_tenant_lines_and_stock_allocation.sql', import.meta.url),
+  new URL('../supabase/migrations/20261226211000_fix_identity_generated_document_numbers.sql', import.meta.url),
   'utf8',
 );
 
@@ -14,14 +14,14 @@ test('sales invoice RPC derives tenant from active buyer and verifies staff perm
   assert.match(sql, /private\.has_tenant_permission\(v_tenant_id,\s*'sales_invoices',\s*'create'\)/i);
 });
 
-test('sales invoice RPC explicitly supplies tenant and serial and writes invoice lines', () => {
-  assert.match(sql, /tenant_id,\s*invoice_no,\s*buyer_party_id/i);
-  assert.match(sql, /nextval\('public\.sales_invoices_invoice_no_seq'\)/i);
+test('sales invoice RPC lets the identity column generate invoice_no and creates lines', () => {
+  assert.match(sql, /insert into public\.sales_invoices\s*\(\s*tenant_id,\s*buyer_party_id/i);
+  assert.doesNotMatch(sql, /nextval\('public\.sales_invoices_invoice_no_seq'\)/i);
   assert.match(sql, /insert into public\.sales_invoice_lines/i);
   assert.match(sql, /insert into public\.sales_line_allocations/i);
 });
 
-test('sales invoice RPC allocates only stock from same tenant and records posted consignment sale', () => {
+test('sales invoice RPC allocates only stock from same tenant and records posted sale', () => {
   assert.match(sql, /ci\.id\s*=\s*\(v_line->>'consignment_item_id'\)::uuid[\s\S]*?ci\.tenant_id\s*=\s*v_tenant_id/i);
   assert.match(sql, /v_weight\s*>\s*v_item\.remaining_weight_kg/i);
   assert.match(sql, /insert into public\.consignment_sales/i);
