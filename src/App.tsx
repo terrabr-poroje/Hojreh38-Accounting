@@ -181,7 +181,7 @@ function App() {
       <div className="form-grid"><label>بانک<input value={checkForm.bank_name} onChange={e=>setCheckForm({...checkForm,bank_name:e.target.value})}/></label><label>شعبه<input value={checkForm.branch_name} onChange={e=>setCheckForm({...checkForm,branch_name:e.target.value})}/></label></div>
       <div className="form-grid"><label>حساب وصول / پرداخت<select required value={checkForm.cash_account_id} onChange={e=>setCheckForm({...checkForm,cash_account_id:e.target.value})}><option value="">انتخاب حساب صندوق یا بانک</option>{accounts.filter(a=>a.chart_account_id).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>تاریخ صدور<input type="date" value={checkForm.issue_date} onChange={e=>setCheckForm({...checkForm,issue_date:e.target.value})}/></label><label>تاریخ سررسید<input type="date" value={checkForm.due_date} onChange={e=>setCheckForm({...checkForm,due_date:e.target.value})}/></label></div>
       <label>توضیحات<input value={checkForm.notes} onChange={e=>setCheckForm({...checkForm,notes:e.target.value})}/></label>
-      <p className="form-hint">ثبت چک دفتر چک و رویداد اولیه را ایجاد می‌کند؛ اثر وصول/پرداخت بر صندوق و بانک در مرحله بعد متصل می‌شود.</p>
+      <p className="form-hint">حساب صندوق/بانک هنگام ثبت چک تعیین می‌شود؛ وصول یا پرداخت، گردش همان حساب و سند حسابداری را به‌صورت خودکار ثبت می‌کند.</p>
       <div className="modal-actions"><button type="button" className="secondary" onClick={()=>setShowCheck(false)}>انصراف</button><button className="primary" disabled={busy}>ثبت چک</button></div>
     </form></Modal>}
     {showSettlement&&<Modal title="تسویه صاحب بار" close={()=>setShowSettlement(false)}><form onSubmit={recordOwnerSettlement}>
