@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const sql=readFileSync(new URL('../supabase/migrations/20261226318000_secure_check_rpc_entrypoints.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261226324000_secure_check_rpc_entrypoints.sql',import.meta.url),'utf8');
 
 test('checks cannot be inserted or status-updated directly outside guarded RPCs',()=>{
  assert.match(sql,/drop policy if exists checks_insert/i);
