@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const sql=readFileSync(new URL('../supabase/migrations/20261226325000_mixed_consignment_owned_sales.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261227000500_mixed_consignment_owned_sales.sql',import.meta.url),'utf8');
 
 test('invoice allocation supports consignment and owned purchase lots in one invoice',()=>{
  assert.match(sql,/v_source='consignment'/i);
