@@ -12,7 +12,7 @@ test('clearance summary uses the same commission basis and owner-paid expenses a
 test('final clearance requires zero item stock, zero owner due and a reason',()=>{
  assert.match(sql,/remaining_units/i);
  assert.match(sql,/abs\(coalesce\(v_due,0\)\)>0\.01/i);
- assert.match(sql,/nullif\(trim\(p_note\),' '\)/i);
+ assert.match(sql,/nullif\(trim\(p_note\),''\)/i);
  assert.match(sql,/close_reason=trim\(p_note\)/i);
 });
 
