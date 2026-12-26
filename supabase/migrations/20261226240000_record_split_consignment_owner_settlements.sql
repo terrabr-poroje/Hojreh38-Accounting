@@ -75,7 +75,7 @@ begin
 
   select coalesce(sum(ce.amount),0) into v_owner_expenses
   from public.consignment_expenses ce
-  where ce.tenant_id=v_tenant_id and ce.consignment_id=p_consignment_id and ce.charged_to='owner';
+  where ce.tenant_id=v_tenant_id and ce.consignment_id=p_consignment_id and ce.charged_to='owner' and ce.paid_by='shop';
 
   select coalesce(sum(s.amount),0) into v_prior_paid
   from public.settlements s
