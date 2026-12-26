@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const sql=readFileSync(new URL('../supabase/migrations/20261226315000_owned_stock_sales_returns.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261226322000_owned_stock_sales_returns.sql',import.meta.url),'utf8');
 
 test('sales returns support both consignment and owned purchase allocations',()=>{
  assert.match(sql,/v_alloc\.source_type='consignment'/i);
