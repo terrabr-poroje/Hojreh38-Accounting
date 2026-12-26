@@ -1,4 +1,7 @@
 -- Secure check registration and status transitions with an append-only event trail.
+drop policy if exists check_events_insert on public.check_events;
+create policy check_events_insert on public.check_events for insert to authenticated
+with check (private.has_tenant_permission(tenant_id,'checks','create') or private.has_tenant_permission(tenant_id,'checks','update'));
 create or replace function public.create_check_with_event(
   p_tenant_id uuid,
   p_check_type text,
