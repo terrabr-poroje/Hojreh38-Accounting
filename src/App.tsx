@@ -28,12 +28,12 @@ function App() {
   const [productForm,setProductForm] = useState({name:'',variety:'',default_unit:'kg'})
   const [waybillForm,setWaybillForm] = useState({owner_party_id:'',product_id:'',origin:'',initial_weight_kg:'',units_received:'0',commission_percent_rate:'10',notes:''})
   const [settings,setSettings] = useState<{business_name:string;default_commission_percent:number}|null>(null)
-  const [userName,setUserName] = useState('')
+  const [userName,setUserName] = useState(''); const [authorized,setAuthorized] = useState<boolean|null>(null)
   const notify = (s:string) => { setNotice(s); window.setTimeout(()=>setNotice(''),4500) }
   const load = useCallback(async () => {
     if (!supabase || !tenantId || !session) return
     setBusy(true)
-    const [p,pr,w,inv,ch,sett,a,st,profile] = await Promise.all([
+    const [p,pr,w,inv,ch,sett,a,st,profile,membership] = await Promise.all([
       supabase.from('parties').select('id,account_code,display_name,party_type,phone,is_active').eq('tenant_id',tenantId).eq('is_active',true).order('display_name').limit(500),
       supabase.from('products').select('id,name,variety,default_unit').eq('tenant_id',tenantId).eq('is_active',true).order('name').limit(500),
       supabase.from('consignments').select('id,consignment_no,initial_weight_kg,remaining_weight_kg,status,origin,received_at,owner:parties!consignments_owner_party_id_fkey(display_name),product:products(name)').eq('tenant_id',tenantId).order('received_at',{ascending:false}).limit(100),
@@ -42,13 +42,14 @@ function App() {
       supabase.from('settlements').select('id,settlement_no,amount,direction,paid_at,payment_method,party:parties!settlements_party_id_fkey(display_name)').eq('tenant_id',tenantId).order('paid_at',{ascending:false}).limit(200),
       supabase.from('cash_accounts').select('id,name,account_type,opening_balance').eq('tenant_id',tenantId).eq('is_active',true).order('name'),
       supabase.from('app_settings').select('business_name,default_commission_percent').eq('tenant_id',tenantId).maybeSingle(),
-      supabase.from('staff_profiles').select('full_name,role,is_active').eq('tenant_id',tenantId).eq('user_id',session.user.id).maybeSingle()
+      supabase.from('staff_profiles').select('full_name,role,is_active').eq('tenant_id',tenantId).eq('user_id',session.user.id).maybeSingle(),
+      supabase.from('tenant_memberships').select('role_code,is_active').eq('tenant_id',tenantId).eq('user_id',session.user.id).maybeSingle()
     ])
-    const errors=[p.error,pr.error,w.error,inv.error,ch.error,sett.error,a.error,st.error,profile.error].filter(Boolean)
+    const errors=[p.error,pr.error,w.error,inv.error,ch.error,sett.error,a.error,st.error,profile.error,membership.error].filter(Boolean)
     if(errors.length) notify('خطا در دریافت اطلاعات: '+errors[0]!.message)
     setParties((p.data||[]) as Party[]); setProducts((pr.data||[]) as Product[]); setWaybills((w.data||[]) as unknown as Waybill[]); setInvoices((inv.data||[]) as unknown as Invoice[]); setChecks((ch.data||[]) as unknown as CheckRow[]); setSettlements((sett.data||[]) as unknown as SettlementRow[])
     setAccounts((a.data||[]) as typeof accounts); setSettings(st.data)
-    setUserName(profile.data?.full_name || session.user.email || 'کاربر')
+    const accessOk=Boolean(profile.data?.is_active && membership.data?.is_active); setAuthorized(accessOk); setUserName(profile.data?.full_name || session.user.email || 'کاربر')
     setBusy(false)
   },[session])
   useEffect(()=>{
@@ -64,7 +65,7 @@ function App() {
     parties:parties.length, products:products.length, cash:accounts.reduce((s,x)=>s+Number(x.opening_balance||0),0)
   }),[waybills,parties,products,accounts])
   const signIn=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;setBusy(true);const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});setBusy(false);if(error)notify('ورود ناموفق: '+error.message)}
-  const signOut=async()=>{await supabase?.auth.signOut();setParties([]);setProducts([]);setWaybills([])}
+  const signOut=async()=>{await supabase?.auth.signOut();setParties([]);setProducts([]);setWaybills([]);setInvoices([]);setChecks([]);setSettlements([]);setAuthorized(null)}
   const addParty=async(e:FormEvent)=>{e.preventDefault();if(!supabase||!tenantId||!session)return;setBusy(true);const {error}=await supabase.from('parties').insert({...partyForm,tenant_id:tenantId,created_by:session.user.id});setBusy(false);if(error)notify('ثبت شخص ناموفق: '+error.message);else{setShowParty(false);setPartyForm({display_name:'',party_type:'supplier',phone:''});notify('شخص ثبت شد');await load()}}
   const addProduct=async(e:FormEvent)=>{e.preventDefault();if(!supabase||!tenantId)return;setBusy(true);const {error}=await supabase.from('products').insert({...productForm,tenant_id:tenantId});setBusy(false);if(error)notify('ثبت کالا ناموفق: '+error.message);else{setShowProduct(false);setProductForm({name:'',variety:'',default_unit:'kg'});notify('کالا ثبت شد');await load()}}
   const addWaybill=async(e:FormEvent)=>{e.preventDefault();if(!supabase||!tenantId||!session)return;const weight=Number(waybillForm.initial_weight_kg);if(!(weight>0)){notify('وزن باید بیشتر از صفر باشد');return}setBusy(true);const {error}=await supabase.from('consignments').insert({owner_party_id:waybillForm.owner_party_id,product_id:waybillForm.product_id||null,origin:waybillForm.origin||null,initial_weight_kg:weight,remaining_weight_kg:weight,units_received:Number(waybillForm.units_received||0),commission_percent_rate:Number(waybillForm.commission_percent_rate||10),notes:waybillForm.notes||null,tenant_id:tenantId,created_by:session.user.id});setBusy(false);if(error)notify('ثبت بارنامه ناموفق: '+error.message);else{setShowWaybill(false);setWaybillForm({owner_party_id:'',product_id:'',origin:'',initial_weight_kg:'',units_received:'0',commission_percent_rate:String(settings?.default_commission_percent??10),notes:''});notify('بارنامه ثبت شد');await load()}}
@@ -73,6 +74,8 @@ function App() {
   if(authLoading)return <div className="center-screen">در حال بررسی نشست کاربر…</div>
   if(!isConfigured)return <div className="center-screen"><div className="login-card"><div className="brand-mark">ن</div><h1>پیکربندی اتصال</h1><p>برای اجرای برنامه، متغیرهای محیطی Supabase را مطابق فایل <code>.env.example</code> در محیط امن اجرا تنظیم کنید.</p><p className="muted">هیچ داده آزمایشی یا نمایشی بارگذاری نشده است.</p></div></div>
   if(!session)return <div className="center-screen"><form className="login-card" onSubmit={signIn}><div className="brand-mark">ن</div><h1>ایده نوین</h1><p className="muted">سامانه عملیاتی حسابداری حجره ۳۸</p><label>ایمیل<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} /></label><label>رمز عبور<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} /></label><button className="primary full" disabled={busy}>{busy?'در حال ورود…':'ورود امن به سامانه'}</button><small>ورود فقط برای کاربران تأییدشده حجره مجاز است.</small></form>{notice&&<div className="toast">{notice}</div>}</div>
+  if(authorized===false)return <div className="center-screen"><div className="login-card"><h1>دسترسی مجاز نیست</h1><p>برای این حجره عضویت فعال و پروفایل کاربری معتبر پیدا نشد. با مدیر سامانه تماس بگیرید.</p><button className="primary full" onClick={signOut}>خروج از حساب</button></div></div>
+  if(authorized===null)return <div className="center-screen">در حال بررسی مجوز حجره…</div>
   return <div className="app-shell">
     <aside className="sidebar"><div className="brand"><div className="brand-mark small">ن</div><div><b>ایده نوین</b><small>مدیریت حجره ۳۸</small></div></div><div className="tenant-pill">بارفروشی غفرانی · حجره ۳۸</div><nav>{nav.map(item=><button key={item.id} className={tab===item.id?'nav-item active':'nav-item'} onClick={()=>setTab(item.id)}><item.icon size={18}/>{item.label}</button>)}</nav><div className="sidebar-bottom"><span className="status-dot"/> اتصال به پایگاه داده<div className="user-row"><div className="avatar">{userName.slice(0,1)}</div><div className="user-meta"><b>{userName}</b><small>مدیر سامانه / حجره</small></div><button className="icon-btn" title="خروج" onClick={signOut}><LogOut size={17}/></button></div></div></aside>
     <main className="main"><header className="topbar"><div><span className="eyebrow">سامانه حسابداری و عملیات</span><h2>{nav.find(x=>x.id===tab)?.label}</h2></div><div className="top-actions"><span className="today">{new Intl.DateTimeFormat('fa-IR',{dateStyle:'full'}).format(new Date())}</span><button className="icon-btn" onClick={()=>void load()} title="به‌روزرسانی"><RefreshCw size={18}/></button></div></header>
