@@ -6,7 +6,8 @@ const sql=readFileSync(new URL('../supabase/migrations/20261227000800_consignmen
 test('final clearance requires zero item stock, zero owner due and paid freight',()=>{
  assert.match(sql,/sum\(ci\.remaining_weight_kg\)/i);
  assert.match(sql,/sum\(ci\.remaining_units\)/i);
- assert.match(sql,/v_due:=round\(v_sales_net-v_commission-v_owner_expenses-v_prior_paid-v_returned_owner_share,2\)/i);\n assert.match(sql,/abs\(v_due\)>0\.01/i);
+ assert.match(sql,/v_due:=round\(v_sales_net-v_commission-v_owner_expenses-v_prior_paid-v_returned_owner_share,2\)/i);
+ assert.match(sql,/abs\(v_due\)>0\.01/i);
  assert.match(sql,/مانده پرداختنی صاحب بار/i);
  assert.match(sql,/کرایه راننده هنوز تسویه نشده/i);
 });
