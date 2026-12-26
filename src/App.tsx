@@ -62,7 +62,7 @@ function App() {
   const load = useCallback(async () => {
     if (!supabase || !tenantId || !session) return
     setBusy(true)
-    const [p,pr,w,inv,own,ch,sett,a,st,profile,membership,coa,tx,balances,pf,staff,members,permissions,closures,periods] = await Promise.all([
+    const [p,pr,own,w,inv,ch,sett,a,st,profile,membership,coa,tx,balances,pf,staff,members,permissions,closures,periods] = await Promise.all([
       supabase.from('parties').select('id,account_code,display_name,party_type,phone,is_active').eq('tenant_id',tenantId).eq('is_active',true).order('display_name').limit(500),
       supabase.from('products').select('id,name,variety,default_unit').eq('tenant_id',tenantId).eq('is_active',true).order('name').limit(500),
       supabase.from('own_purchases').select('id,purchase_no,product_id,origin,purchased_at,weight_kg,remaining_weight_kg,unit_cost,additional_costs,total_cost,status,supplier:parties!own_purchases_supplier_party_id_fkey(display_name),product:products(name)').eq('tenant_id',tenantId).order('purchased_at',{ascending:false}).limit(300),
@@ -84,7 +84,7 @@ function App() {
       supabase.from('cashbox_closures').select('id,cash_account_id,closure_date,calculated_balance,counted_balance,difference_amount,closed_at,notes').eq('tenant_id',tenantId).order('closure_date',{ascending:false}).limit(100),
       supabase.from('financial_periods').select('id,period_name,starts_on,ends_on,status,closed_at,close_note,reopened_at,reopen_reason').eq('tenant_id',tenantId).order('starts_on',{ascending:false}).limit(50)
     ])
-    const errors=[p.error,pr.error,w.error,inv.error,own.error,ch.error,sett.error,a.error,st.error,profile.error,membership.error,coa.error,tx.error,balances.error,pf.error,staff.error,members.error,permissions.error,closures.error,periods.error].filter(Boolean)
+    const errors=[p.error,pr.error,own.error,w.error,inv.error,ch.error,sett.error,a.error,st.error,profile.error,membership.error,coa.error,tx.error,balances.error,pf.error,staff.error,members.error,permissions.error,closures.error,periods.error].filter(Boolean)
     if(errors.length) notify('خطا در دریافت اطلاعات: '+errors[0]!.message)
     setParties((p.data||[]) as Party[]); setProducts((pr.data||[]) as Product[]); setWaybills((w.data||[]) as unknown as Waybill[]); setInvoices((inv.data||[]) as unknown as Invoice[]); setOwnPurchases((own.data||[]) as unknown as OwnPurchase[]); setChecks((ch.data||[]) as unknown as CheckRow[]); setSettlements((sett.data||[]) as unknown as SettlementRow[])
     setAccounts((a.data||[]) as typeof accounts); setChartAccounts((coa.data||[]) as ChartAccount[]); setCashMovements((tx.data||[]) as CashMovement[]); setCashBalances((balances.data||[]) as CashBalance[]); setPettyFunds((pf.data||[]) as PettyFund[]); setStaffUsers((staff.data||[]) as typeof staffUsers); setTenantMembers((members.data||[]) as TenantMember[]); setMemberPermissions((permissions.data||[]) as MemberPermission[]); setCashClosures((closures.data||[]) as CashClosure[]); setFinancialPeriods((periods.data||[]) as FinancialPeriod[]); setSettings(st.data)
