@@ -10,7 +10,8 @@ type Invoice = { id:string; buyer_party_id:string; invoice_no:number; invoice_at
 type CheckRow = {id:string;check_number:string;check_type:string;bank_name:string|null;due_date:string|null;amount:number;status:string;party:{display_name:string}|null}
 type SettlementRow = {id:string;settlement_no:number;amount:number;direction:string;paid_at:string;payment_method:string;party:{display_name:string}|null}
 type ChartAccount = {id:string;account_code:string;account_name:string;account_class:string}
-type CashMovement = {id:string;cash_account_id:string;transaction_type:string;amount:number;transaction_at:string;description:string}\ntype CashBalance = {cash_account_id:string;account_name:string;account_type:string;opening_balance:number;current_balance:number;chart_account_id:string|null}
+type CashMovement = {id:string;cash_account_id:string;transaction_type:string;amount:number;transaction_at:string;description:string}
+type CashBalance = {cash_account_id:string;account_name:string;account_type:string;opening_balance:number;current_balance:number;chart_account_id:string|null}
 type Tab = 'dashboard' | 'waybills' | 'invoices' | 'checks' | 'settlements' | 'parties' | 'products' | 'finance' | 'reports' | 'settings'
 const nav: {id:Tab;label:string;icon:typeof LayoutDashboard}[] = [
   {id:'dashboard',label:'داشبورد',icon:LayoutDashboard},{id:'waybills',label:'بارنامه‌ها',icon:Truck},{id:'invoices',label:'فاکتورها',icon:FileText},{id:'checks',label:'چک‌ها',icon:ClipboardList},{id:'settlements',label:'تسویه‌ها',icon:ArrowLeftRight},{id:'parties',label:'اشخاص',icon:Users},{id:'products',label:'کالاها',icon:Apple},{id:'finance',label:'صندوق و بانک',icon:Wallet},{id:'reports',label:'گزارش‌ها',icon:FileText},{id:'settings',label:'تنظیمات',icon:Settings},
@@ -55,7 +56,8 @@ function App() {
       supabase.from('staff_profiles').select('full_name,role,is_active').eq('tenant_id',tenantId).eq('user_id',session.user.id).maybeSingle(),
       supabase.from('tenant_memberships').select('role_code,is_active').eq('tenant_id',tenantId).eq('user_id',session.user.id).maybeSingle(),
       supabase.from('chart_of_accounts').select('id,account_code,account_name,account_class').eq('tenant_id',tenantId).eq('is_active',true).eq('allow_posting',true).order('account_code'),
-      supabase.from('cash_transactions').select('id,cash_account_id,transaction_type,amount,transaction_at,description').eq('tenant_id',tenantId).order('transaction_at',{ascending:false}).limit(100),\n      supabase.rpc('get_cash_account_balances',{p_tenant_id:tenantId})
+      supabase.from('cash_transactions').select('id,cash_account_id,transaction_type,amount,transaction_at,description').eq('tenant_id',tenantId).order('transaction_at',{ascending:false}).limit(100),
+      supabase.rpc('get_cash_account_balances',{p_tenant_id:tenantId})
     ])
     const errors=[p.error,pr.error,w.error,inv.error,ch.error,sett.error,a.error,st.error,profile.error,membership.error,coa.error,tx.error,balances.error].filter(Boolean)
     if(errors.length) notify('خطا در دریافت اطلاعات: '+errors[0]!.message)
