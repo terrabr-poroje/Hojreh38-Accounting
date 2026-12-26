@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const sql = readFileSync(
-  new URL('../supabase/migrations/20261226211000_fix_identity_generated_document_numbers.sql', import.meta.url),
+  new URL('../supabase/migrations/20261226212000_fix_generated_sales_amount_columns.sql', import.meta.url),
   'utf8',
 );
 
@@ -18,6 +18,8 @@ test('sales invoice RPC lets the identity column generate invoice_no and creates
   assert.match(sql, /insert into public\.sales_invoices\s*\(\s*tenant_id,\s*buyer_party_id/i);
   assert.doesNotMatch(sql, /nextval\('public\.sales_invoices_invoice_no_seq'\)/i);
   assert.match(sql, /insert into public\.sales_invoice_lines/i);
+  assert.doesNotMatch(sql, /line_total\s*\)/i);
+  assert.doesNotMatch(sql, /gross_amount\s*,\s*discount_amount/i);
   assert.match(sql, /insert into public\.sales_line_allocations/i);
 });
 
