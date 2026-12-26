@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const closeSql=readFileSync(new URL('../supabase/migrations/20261226294000_daily_cashbox_closure.sql',import.meta.url),'utf8');
-const guardSql=readFileSync(new URL('../supabase/migrations/20261226295000_lock_cash_movements_after_daily_closure.sql',import.meta.url),'utf8');
+const guardSql=readFileSync(new URL('../supabase/migrations/20261226295000_lock_cash_movements_after_daily_closure.sql',import.meta.url),'utf8');\nconst allUpdates=readFileSync(new URL('../supabase/migrations/20261226298000_guard_all_cash_transaction_updates.sql',import.meta.url),'utf8');
 test('cashbox closure requires active tenant staff and read/create permissions',()=>{
  assert.ok(closeSql.includes('private.is_tenant_member(p_tenant_id)'));
  assert.ok(closeSql.includes("cashbox_closures','create'"));
@@ -21,5 +21,5 @@ test('cash movements lock account and reject dates inside a closed day',()=>{
 });
 
 test('closed-day guard covers every update to posted cash movements',()=>{
- assert.ok(guardSql.includes('before insert or update of cash_account_id'));
+ assert.ok(allUpdates.includes('before insert or update on public.cash_transactions'));
 });
