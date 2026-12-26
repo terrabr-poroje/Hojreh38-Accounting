@@ -8,7 +8,7 @@ test('final clearance requires zero item stock, zero owner due and paid freight'
  assert.match(sql,/sum\(ci\.remaining_units\)/i);
  assert.match(sql,/v_due:=round\(v_sales_net-v_commission-v_owner_expenses-v_prior_paid-v_returned_owner_share,2\)/i);
  assert.match(sql,/مانده پرداختنی صاحب بار/i);
- assert.match(sql,/مانده کرایه راننده/i);
+ assert.match(sql,/کرایه راننده هنوز تسویه نشده/i);
 });
 
 test('reopening requires an explicit reason and preserves lifecycle audit fields',()=>{
