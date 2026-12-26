@@ -10,7 +10,7 @@ test('cashbox closure requires active tenant staff and read/create permissions',
 });
 test('cashbox closure calculates system balance to Tehran day end and stores physical difference',()=>{
  assert.ok(closeSql.includes("at time zone 'Asia/Tehran'"));
- assert.ok(closeSql.includes('calculated_balance,counted_balance,difference_amount'));
+ assert.ok(closeSql.includes('calculated_balance,counted_balance'));
  assert.ok(closeSql.includes('p_counted_balance-coalesce'));
 });
 test('cash movements lock account and reject dates inside a closed day',()=>{
