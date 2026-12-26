@@ -125,12 +125,19 @@ begin
       raise exception 'حق‌العمل محاسبه‌شده برای قلم فروش معتبر نیست';
     end if;
     v_owner_payable := v_line_net-v_commission;
-    v_lines := v_lines || jsonb_build_array(
-      jsonb_build_object('account_id',v_owner_account,'debit',0,'credit',v_owner_payable,
-        'party_id',v_sale.owner_party_id,'consignment_id',v_sale.consignment_id,'memo','بستانکاری صاحب بار بابت فروش'),
-      jsonb_build_object('account_id',v_commission_account,'debit',0,'credit',v_commission,
-        'consignment_id',v_sale.consignment_id,'memo','درآمد حق‌العمل فروش')
-    );
+    if v_owner_payable > 0 then
+      v_lines := v_lines || jsonb_build_array(jsonb_build_object(
+        'account_id',v_owner_account,'debit',0,'credit',v_owner_payable,
+        'party_id',v_sale.owner_party_id,'consignment_id',v_sale.consignment_id,
+        'memo','بستانکاری صاحب بار بابت فروش'
+      ));
+    end if;
+    if v_commission > 0 then
+      v_lines := v_lines || jsonb_build_array(jsonb_build_object(
+        'account_id',v_commission_account,'debit',0,'credit',v_commission,
+        'consignment_id',v_sale.consignment_id,'memo','درآمد حق‌العمل فروش'
+      ));
+    end if;
   end loop;
 
   if v_labor>0 then
