@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql=readFileSync(new URL('../supabase/migrations/20261226190000_record_consignment_sale_transactionally.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261226200000_fix_consignment_sale_required_fields.sql',import.meta.url),'utf8');
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 
 test('sale RPC requires active staff membership and tenant-scoped waybill and item',()=>{
