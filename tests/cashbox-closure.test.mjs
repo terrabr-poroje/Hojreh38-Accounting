@@ -24,3 +24,10 @@ test('cash movements lock account and reject dates inside a closed day',()=>{
 test('closed-day guard covers every update to posted cash movements',()=>{
  assert.ok(allUpdates.includes('before insert or update on public.cash_transactions'));
 });
+
+test('cashbox closure reuses existing cashbox RLS policies instead of duplicates',()=>{
+ const reuse=readFileSync(new URL('../supabase/migrations/20261226299000_reuse_existing_cashbox_policies.sql',import.meta.url),'utf8');
+ assert.ok(reuse.includes('drop policy if exists cashbox_closures_insert'));
+ assert.ok(reuse.includes('drop policy if exists cashbox_closures_select'));
+ assert.ok(reuse.includes("private.has_tenant_permission(p_tenant_id,'cashbox','create')"));
+});
