@@ -32,7 +32,31 @@ const nav: {id:Tab;label:string;icon:typeof LayoutDashboard}[] = [
 const money = (n:number) => new Intl.NumberFormat('fa-IR').format(Math.round(n || 0)) + ' ریال'
 const faDate = (s:string) => new Intl.DateTimeFormat('fa-IR',{dateStyle:'short'}).format(new Date(s))
 const todayTehran = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
-function App() {
+type PortalSnapshot={
+ party:{display_name:string;party_type:string;phone:string|null};
+ invoices:Array<{invoice_no:number;invoice_at:string;invoice_kind:string;status:string;payment_status:string;subtotal_amount:number;labor_amount:number;amount_paid:number;balance_amount:number}>;
+ consignments:Array<{consignment_no:number;received_at:string;origin:string|null;initial_weight_kg:number;remaining_weight_kg:number;status:string}>;
+ settlements:Array<{settlement_no:number;amount:number;direction:string;paid_at:string;payment_method:string;reference_no:string|null}>;
+ ledger:Array<{entry_date:string;entry_no:number;description:string;debit:number;credit:number;running_balance:number}>;
+};
+function portalDate(value:string){return value?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'}).format(new Date(value)):'—'}
+function portalMoney(value:number){return Number(value||0).toLocaleString('fa-IR')}
+function CounterpartyPortal({token}:{token:string}){
+ const [snapshot,setSnapshot]=useState<PortalSnapshot|null>(null);
+ const [phone,setPhone]=useState('');
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ const [error,setError]=useState('');
+ const [message,setMessage]=useState('');
+ useEffect(()=>{let active=true;if(!supabase){setError('سامانه در دسترس نیست');setLoading(false);return}supabase.rpc('get_counterparty_portal_snapshot',{p_token:token}).then(({data,error})=>{if(!active)return;if(error){setError(error.message);setLoading(false);return}const result=data as PortalSnapshot;setSnapshot(result);setPhone(result.party?.phone||'');setLoading(false)});return()=>{active=false}},[token]);
+ const savePhone=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;setSaving(true);setMessage('');const {data,error}=await supabase.rpc('update_counterparty_portal_phone',{p_token:token,p_phone:phone});setSaving(false);if(error)setMessage('ذخیره شماره تلفن ناموفق بود: '+error.message);else{setPhone(String(data));setMessage('شماره تلفن به‌روزرسانی شد')}}
+ if(loading)return <main className="portal-shell"><div className="portal-card">در حال دریافت اطلاعات…</div></main>;
+ if(error||!snapshot)return <main className="portal-shell"><div className="portal-card"><h1>دسترسی به اطلاعات</h1><p className="portal-error">{error||'لینک معتبر نیست.'}</p><p>ممکن است لینک منقضی یا لغو شده باشد. برای دریافت لینک جدید با حجره تماس بگیرید.</p></div></main>;
+ return <main className="portal-shell"><div className="portal-header"><div className="portal-brand">حساب مشتری / صاحب بار</div><h1>{snapshot.party.display_name}</h1><p>مشاهده سوابق ثبت‌شده در حجره؛ اطلاعات فقط‌خواندنی است.</p></div><div className="portal-card"><h2>اطلاعات تماس</h2><form onSubmit={savePhone} className="portal-phone"><label>شماره تلفن<input value={phone} onChange={e=>setPhone(e.target.value)} required minLength={8} maxLength={20}/></label><button className="primary" disabled={saving}>{saving?'در حال ذخیره…':'به‌روزرسانی شماره تلفن'}</button></form>{message&&<p className="portal-message">{message}</p>}</div><div className="portal-card"><h2>فاکتورهای فروش</h2><div className="table-wrap"><table><thead><tr><th>شماره</th><th>تاریخ</th><th>مبلغ کل</th><th>پرداخت‌شده</th><th>مانده</th><th>وضعیت</th></tr></thead><tbody>{snapshot.invoices.map(x=><tr key={x.invoice_no}><td>#{x.invoice_no}</td><td>{portalDate(x.invoice_at)}</td><td>{portalMoney(Number(x.subtotal_amount)+Number(x.labor_amount))}</td><td>{portalMoney(x.amount_paid)}</td><td>{portalMoney(x.balance_amount)}</td><td>{x.payment_status}</td></tr>)}</tbody></table>{!snapshot.invoices.length&&<p className="portal-empty">فاکتوری ثبت نشده است.</p>}</div></div><div className="portal-card"><h2>بارنامه‌های امانی</h2><div className="table-wrap"><table><thead><tr><th>شماره</th><th>تاریخ</th><th>مبدأ</th><th>وزن اولیه</th><th>مانده</th><th>وضعیت</th></tr></thead><tbody>{snapshot.consignments.map(x=><tr key={x.consignment_no}><td>#{x.consignment_no}</td><td>{portalDate(x.received_at)}</td><td>{x.origin||'—'}</td><td>{portalMoney(x.initial_weight_kg)} کیلو</td><td>{portalMoney(x.remaining_weight_kg)} کیلو</td><td>{x.status}</td></tr>)}</tbody></table>{!snapshot.consignments.length&&<p className="portal-empty">بارنامه‌ای ثبت نشده است.</p>}</div></div><div className="portal-card"><h2>تسویه‌ها و پرداخت‌ها</h2><div className="table-wrap"><table><thead><tr><th>شماره</th><th>تاریخ</th><th>شرح</th><th>روش</th><th>مبلغ</th></tr></thead><tbody>{snapshot.settlements.map(x=><tr key={x.settlement_no}><td>#{x.settlement_no}</td><td>{portalDate(x.paid_at)}</td><td>{x.direction==='pay_to_party'?'پرداخت به شما':'دریافت از شما'}</td><td>{x.payment_method}</td><td>{portalMoney(x.amount)}</td></tr>)}</tbody></table>{!snapshot.settlements.length&&<p className="portal-empty">تسویه‌ای ثبت نشده است.</p>}</div></div><div className="portal-card"><h2>گردش حساب</h2><div className="table-wrap"><table><thead><tr><th>تاریخ</th><th>شماره سند</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>مانده</th></tr></thead><tbody>{snapshot.ledger.map((x,i)=><tr key={x.entry_no+'-'+i}><td>{portalDate(x.entry_date)}</td><td>#{x.entry_no}</td><td>{x.description}</td><td>{portalMoney(x.debit)}</td><td>{portalMoney(x.credit)}</td><td>{portalMoney(Math.abs(x.running_balance))} {x.running_balance>0?'بدهکار':x.running_balance<0?'بستانکار':''}</td></tr>)}</tbody></table>{!snapshot.ledger.length&&<p className="portal-empty">گردش حسابی ثبت نشده است.</p>}</div></div><footer className="portal-footer">این صفحه فقط اطلاعات مربوط به همین شخص را نمایش می‌دهد. برای اصلاح سایر اطلاعات با حجره تماس بگیرید.</footer></main>
+}
+function App(){const portalToken=new URLSearchParams(window.location.search).get('portal');return portalToken?<CounterpartyPortal token={portalToken}/>:<AuthenticatedApp/>}
+
+function AuthenticatedApp() {
   const [session,setSession] = useState<Session|null>(null)
   const [authLoading,setAuthLoading] = useState(true)
   const [email,setEmail] = useState(''); const [password,setPassword] = useState('')
