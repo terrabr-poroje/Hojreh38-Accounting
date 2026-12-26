@@ -21,7 +21,7 @@ test('closing and reopening periods require permissions and audit reasons',()=>{
 
 test('journal entries cannot be posted or changed outside an open configured period',()=>{
  assert.match(sql,/guard_journal_entry_period/i);
- assert.match(sql,/تاریخ سند خارج از تمام دوره‌های مالی تعریف‌شده نیست/i);
+ assert.match(sql,/تاریخ سند خارج از تمام دوره‌های مالی تعریف‌شده است/i);
  assert.match(sql,/دوره مالی مربوط به این تاریخ بسته است/i);
  assert.match(sql,/حذف سند روزنامه ممنوع است/i);
 });
