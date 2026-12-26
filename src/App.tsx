@@ -6,9 +6,10 @@ import { isConfigured, supabase, tenantId } from './lib/supabase'
 type Party = { id: string; account_code: string; display_name: string; party_type: string; phone: string | null; is_active: boolean }
 type Product = { id: string; name: string; variety: string | null; default_unit: string }
 type Waybill = { id: string; consignment_no: number; initial_weight_kg: number; remaining_weight_kg: number; status: string; origin: string | null; received_at: string; owner: { display_name: string } | null; product: { name: string } | null }
-type Tab = 'dashboard' | 'waybills' | 'parties' | 'products' | 'finance' | 'reports' | 'settings'
+type Invoice = { id:string; invoice_no:number; invoice_at:string; invoice_kind:string; status:string; payment_status:string; subtotal_amount:number; labor_amount:number; amount_paid:number; balance_amount:number; buyer:{display_name:string}|null }
+type Tab = 'dashboard' | 'waybills' | 'invoices' | 'parties' | 'products' | 'finance' | 'reports' | 'settings'
 const nav: {id:Tab;label:string;icon:typeof LayoutDashboard}[] = [
-  {id:'dashboard',label:'داشبورد',icon:LayoutDashboard},{id:'waybills',label:'بارنامه‌ها',icon:Truck},{id:'parties',label:'اشخاص',icon:Users},{id:'products',label:'کالاها',icon:Apple},{id:'finance',label:'صندوق و بانک',icon:Wallet},{id:'reports',label:'گزارش‌ها',icon:FileText},{id:'settings',label:'تنظیمات',icon:Settings},
+  {id:'dashboard',label:'داشبورد',icon:LayoutDashboard},{id:'waybills',label:'بارنامه‌ها',icon:Truck},{id:'invoices',label:'فاکتورها',icon:FileText},{id:'parties',label:'اشخاص',icon:Users},{id:'products',label:'کالاها',icon:Apple},{id:'finance',label:'صندوق و بانک',icon:Wallet},{id:'reports',label:'گزارش‌ها',icon:FileText},{id:'settings',label:'تنظیمات',icon:Settings},
 ]
 const money = (n:number) => new Intl.NumberFormat('fa-IR').format(Math.round(n || 0)) + ' ریال'
 const faDate = (s:string) => new Intl.DateTimeFormat('fa-IR',{dateStyle:'short'}).format(new Date(s))
@@ -17,7 +18,7 @@ function App() {
   const [authLoading,setAuthLoading] = useState(true)
   const [email,setEmail] = useState(''); const [password,setPassword] = useState('')
   const [tab,setTab] = useState<Tab>('dashboard')
-  const [parties,setParties] = useState<Party[]>([]); const [products,setProducts] = useState<Product[]>([]); const [waybills,setWaybills] = useState<Waybill[]>([])
+  const [parties,setParties] = useState<Party[]>([]); const [products,setProducts] = useState<Product[]>([]); const [waybills,setWaybills] = useState<Waybill[]>([]); const [invoices,setInvoices] = useState<Invoice[]>([])
   const [accounts,setAccounts] = useState<{id:string;name:string;account_type:string;opening_balance:number}[]>([])
   const [busy,setBusy] = useState(false); const [notice,setNotice] = useState(''); const [query,setQuery] = useState('')
   const [showParty,setShowParty] = useState(false); const [showProduct,setShowProduct] = useState(false); const [showWaybill,setShowWaybill] = useState(false)
@@ -30,17 +31,18 @@ function App() {
   const load = useCallback(async () => {
     if (!supabase || !tenantId || !session) return
     setBusy(true)
-    const [p,pr,w,a,st,profile] = await Promise.all([
+    const [p,pr,w,inv,a,st,profile] = await Promise.all([
       supabase.from('parties').select('id,account_code,display_name,party_type,phone,is_active').eq('tenant_id',tenantId).eq('is_active',true).order('display_name').limit(500),
       supabase.from('products').select('id,name,variety,default_unit').eq('tenant_id',tenantId).eq('is_active',true).order('name').limit(500),
       supabase.from('consignments').select('id,consignment_no,initial_weight_kg,remaining_weight_kg,status,origin,received_at,owner:parties!consignments_owner_party_id_fkey(display_name),product:products(name)').eq('tenant_id',tenantId).order('received_at',{ascending:false}).limit(100),
+      supabase.from('sales_invoices').select('id,invoice_no,invoice_at,invoice_kind,status,payment_status,subtotal_amount,labor_amount,amount_paid,balance_amount,buyer:parties!sales_invoices_buyer_party_id_fkey(display_name)').eq('tenant_id',tenantId).order('invoice_at',{ascending:false}).limit(200),
       supabase.from('cash_accounts').select('id,name,account_type,opening_balance').eq('tenant_id',tenantId).eq('is_active',true).order('name'),
       supabase.from('app_settings').select('business_name,default_commission_percent').eq('tenant_id',tenantId).maybeSingle(),
       supabase.from('staff_profiles').select('full_name,role,is_active').eq('tenant_id',tenantId).eq('user_id',session.user.id).maybeSingle()
     ])
-    const errors=[p.error,pr.error,w.error,a.error,st.error,profile.error].filter(Boolean)
+    const errors=[p.error,pr.error,w.error,inv.error,a.error,st.error,profile.error].filter(Boolean)
     if(errors.length) notify('خطا در دریافت اطلاعات: '+errors[0]!.message)
-    setParties((p.data||[]) as Party[]); setProducts((pr.data||[]) as Product[]); setWaybills((w.data||[]) as unknown as Waybill[])
+    setParties((p.data||[]) as Party[]); setProducts((pr.data||[]) as Product[]); setWaybills((w.data||[]) as unknown as Waybill[]); setInvoices((inv.data||[]) as unknown as Invoice[])
     setAccounts((a.data||[]) as typeof accounts); setSettings(st.data)
     setUserName(profile.data?.full_name || session.user.email || 'کاربر')
     setBusy(false)
@@ -72,6 +74,7 @@ function App() {
     <main className="main"><header className="topbar"><div><span className="eyebrow">سامانه حسابداری و عملیات</span><h2>{nav.find(x=>x.id===tab)?.label}</h2></div><div className="top-actions"><span className="today">{new Intl.DateTimeFormat('fa-IR',{dateStyle:'full'}).format(new Date())}</span><button className="icon-btn" onClick={()=>void load()} title="به‌روزرسانی"><RefreshCw size={18}/></button></div></header>
     {tab==='dashboard'&&<><section className="welcome"><div><h1>سلام، {userName}</h1><p>نمای کلی عملیات حجره در لحظه؛ اطلاعات از پایگاه داده خوانده می‌شود.</p></div><button className="primary" onClick={()=>setShowWaybill(true)}><Plus size={17}/> ثبت بارنامه جدید</button></section><section className="stats-grid"><Stat icon={Truck} label="بارنامه‌های باز" value={totals.activeWaybills.toLocaleString('fa-IR')}/><Stat icon={Boxes} label="وزن باقی‌مانده بار" value={totals.remaining.toLocaleString('fa-IR')+' کیلو'}/><Stat icon={Users} label="اشخاص فعال" value={totals.parties.toLocaleString('fa-IR')}/><Stat icon={Apple} label="کالاهای تعریف‌شده" value={totals.products.toLocaleString('fa-IR')}/></section><section className="panel"><div className="panel-head"><div><h3>آخرین بارنامه‌ها</h3><p>آخرین اطلاعات ثبت‌شده در حجره</p></div><button className="text-btn" onClick={()=>setTab('waybills')}>مشاهده همه</button></div><WaybillTable rows={waybills.slice(0,7)}/></section><section className="quick-grid"><Quick icon={Users} title="ثبت شخص" text="صاحب بار، خریدار یا راننده" onClick={()=>setShowParty(true)}/><Quick icon={Apple} title="تعریف کالا" text="کالا و نوع بسته‌بندی" onClick={()=>setShowProduct(true)}/><Quick icon={Wallet} title="حساب‌های صندوق و بانک" text="مشاهده حساب‌های فعال" onClick={()=>setTab('finance')}/><Quick icon={ClipboardList} title="گزارش عملیات" text="مشاهده وضعیت ثبت‌ها" onClick={()=>setTab('reports')}/></section></>}
     {tab==='waybills'&&<section className="panel"><div className="panel-head"><div><h3>بارنامه‌ها و محموله‌های امانی</h3><p>ثبت بار، موجودی باقیمانده و وضعیت هر محموله</p></div><button className="primary" onClick={()=>setShowWaybill(true)}><Plus size={17}/> بارنامه جدید</button></div><WaybillTable rows={waybills}/></section>}
+    {tab==='invoices'&&<section className="panel"><div className="panel-head"><div><h3>فاکتورهای فروش</h3><p>فهرست فاکتورهای ثبت‌شده؛ ثبت و صدور فاکتور تا تکمیل کنترل موجودی و سند مالی غیرفعال است.</p></div></div><div className="table-wrap"><table><thead><tr><th>شماره</th><th>تاریخ</th><th>خریدار</th><th>نوع</th><th>مبلغ فاکتور</th><th>دریافتی</th><th>مانده</th><th>وضعیت</th></tr></thead><tbody>{invoices.map(i=><tr key={i.id}><td>#{i.invoice_no}</td><td>{faDate(i.invoice_at)}</td><td>{i.buyer?.display_name||'—'}</td><td>{i.invoice_kind==='cash'?'نقدی':'نسیه'}</td><td>{money(Number(i.subtotal_amount)+Number(i.labor_amount))}</td><td>{money(Number(i.amount_paid))}</td><td>{money(Number(i.balance_amount))}</td><td><span className={i.payment_status==='paid'?'tag good':'tag'}>{invoiceStatus(i.payment_status)}</span></td></tr>)}</tbody></table>{!invoices.length&&<Empty text="فاکتوری ثبت نشده است."/>}</div></section>}
     {tab==='parties'&&<section className="panel"><div className="panel-head"><div><h3>دفتر اشخاص</h3><p>کد حساب یکتا و اطلاعات تماس</p></div><button className="primary" onClick={()=>setShowParty(true)}><Plus size={17}/> شخص جدید</button></div><div className="toolbar"><div className="search"><Search size={17}/><input placeholder="جست‌وجوی نام، کد یا تلفن" value={query} onChange={e=>setQuery(e.target.value)}/></div></div><div className="table-wrap"><table><thead><tr><th>کد حساب</th><th>نام</th><th>نوع حساب</th><th>تلفن</th><th>وضعیت</th></tr></thead><tbody>{filteredParties.map(p=><tr key={p.id}><td>{p.account_code}</td><td>{p.display_name}</td><td>{partyType(p.party_type)}</td><td>{p.phone||'—'}</td><td><span className="tag good">فعال</span></td></tr>)}</tbody></table>{!filteredParties.length&&<Empty text="هنوز شخصی ثبت نشده است."/>}</div></section>}
     {tab==='products'&&<section className="panel"><div className="panel-head"><div><h3>تعریف کالاها</h3><p>فهرست کالاهای اختصاصی این حجره</p></div><button className="primary" onClick={()=>setShowProduct(true)}><Plus size={17}/> کالای جدید</button></div><div className="toolbar"><div className="search"><Search size={17}/><input placeholder="جست‌وجوی کالا" value={query} onChange={e=>setQuery(e.target.value)}/></div></div><div className="table-wrap"><table><thead><tr><th>نام کالا</th><th>رقم / نوع</th><th>واحد پایه</th></tr></thead><tbody>{filteredProducts.map(p=><tr key={p.id}><td>{p.name}</td><td>{p.variety||'—'}</td><td>{unitName(p.default_unit)}</td></tr>)}</tbody></table>{!filteredProducts.length&&<Empty text="هنوز کالایی تعریف نشده است."/>}</div></section>}
     {tab==='finance'&&<section className="panel"><div className="panel-head"><div><h3>صندوق و حساب‌های بانکی</h3><p>موجودی افتتاحیه حساب‌ها؛ مانده جاری تا اتصال گردش‌های مالی نمایش داده نمی‌شود.</p></div></div><div className="notice-box">این بخش فعلاً فقط حساب‌های تعریف‌شده و موجودی افتتاحیه را نمایش می‌دهد. ثبت دریافت، پرداخت و انتقال تا تکمیل کنترل‌های سند مالی فعال نشده است.</div><div className="account-grid">{accounts.map(a=><div className="account-card" key={a.id}><Banknote size={20}/><b>{a.name}</b><small>{accountType(a.account_type)}</small><strong>{money(Number(a.opening_balance))}</strong></div>)}</div>{!accounts.length&&<Empty text="حساب صندوق یا بانکی برای این حجره تعریف نشده است."/>}</section>}
@@ -92,5 +95,6 @@ function Modal({title,close,children}:{title:string;close:()=>void;children:Reac
 function partyType(t:string){return ({supplier:'صاحب بار',buyer:'خریدار',both:'خریدار / تأمین‌کننده',other:'سایر'} as Record<string,string>)[t]||t}
 function unitName(t:string){return ({kg:'کیلوگرم',crate:'سبد',carton:'کارتن',piece:'عدد',box:'جعبه'} as Record<string,string>)[t]||t}
 function statusName(t:string){return ({open:'باز',partially_sold:'در حال فروش',sold_out:'اتمام موجودی',closed:'تسویه / بسته',cancelled:'لغو'} as Record<string,string>)[t]||t}
+function invoiceStatus(t:string){return ({unpaid:'پرداخت‌نشده',partial:'پرداخت بخشی',paid:'تسویه‌شده',refunded:'مسترد'} as Record<string,string>)[t]||t}
 function accountType(t:string){return ({cash:'صندوق',bank:'بانک',pos:'کارت‌خوان',safe:'صندوق امن',petty_cash:'تنخواه'} as Record<string,string>)[t]||t}
 export default App
