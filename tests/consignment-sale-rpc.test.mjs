@@ -7,14 +7,14 @@ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 
 test('sale RPC requires active staff membership and tenant-scoped waybill and item',()=>{
  assert.match(sql,/private\.is_tenant_member\(p_tenant_id\)/i);
- assert.match(sql,/staff_profiles sp[\s\S]*?sp\.is_active=true/i);
+ assert.match(sql,/staff_profiles sp[\\s\\S]*?sp\\.is_active\\s*=\\s*true/i);
  assert.match(sql,/c\.id=p_consignment_id and c\.tenant_id=p_tenant_id/i);
- assert.match(sql,/id=p_consignment_item_id and consignment_id=p_consignment_id and tenant_id=p_tenant_id/i);
+ assert.match(sql,/id\\s*=\\s*p_consignment_item_id[\\s\\S]*?consignment_id\\s*=\\s*p_consignment_id[\\s\\S]*?tenant_id\\s*=\\s*p_tenant_id/i);
 });
 
 test('sale RPC explicitly supplies required tenant and serial columns',()=>{
  assert.match(sql,/sale_no, tenant_id, consignment_id, consignment_item_id/i);
- assert.match(sql,/nextval\\('public\\.consignment_sales_sale_no_seq'\\)/i);
+ assert.match(sql,/nextval\\(\\s*'public\\.consignment_sales_sale_no_seq'\\s*\\)/i);
  assert.match(sql,/p_tenant_id, p_consignment_id, p_consignment_item_id/i);
 });
 
