@@ -39,7 +39,7 @@ begin
     or p_charged_to is null or p_charged_to not in ('owner','shop') then
     raise exception 'اطلاعات راننده و کرایه معتبر نیست';
   end if;
-  if not exists(select 1 from public.parties where id=p_driver_party_id and tenant_id=p_tenant_id and is_active and party_type in ('other','both')) then
+  if not exists(select 1 from public.parties where id=p_driver_party_id and tenant_id=p_tenant_id and is_active and party_type in ('driver','both')) then
     raise exception 'راننده فعال و معتبر انتخاب نشده است';
   end if;
   select * into v_consignment from public.consignments where id=p_consignment_id and tenant_id=p_tenant_id for update;
