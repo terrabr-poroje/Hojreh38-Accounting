@@ -11,7 +11,7 @@ test('labor quote uses effective tariff and credit mode',()=>{
 });
 
 test('credit labor is restricted to unpaid credit invoices and records a cash receipt voucher',()=>{
- assert.match(base,/si\.invoice_kind<>'credit'/i);
+ assert.match(collection,/v_invoice\.invoice_kind<>'credit'/i);
  assert.match(base,/source_invoice_ids && p_invoice_ids/i);
  assert.match(base,/v_paid<>round\(v_expected,2\)/i);
  assert.match(base,/record_general_financial_voucher\(/i);
