@@ -25,5 +25,5 @@ test('waybill UI lists prior expenses and requires a payment account for shop-pa
  assert.match(app,/record_consignment_expense/);
  assert.match(app,/consignmentExpenses\.filter\(x=>x\.consignment_id===selectedExpenseWaybill\.id\)/);
  assert.match(app,/expenseForm\.paid_by==='shop'&&/);
- assert.match(app,/اسناد ثبت‌شده قابل ویرایش نیستند/);
+ assert.match(app,/سند اولیه را حذف نمی‌کند/);
 });
