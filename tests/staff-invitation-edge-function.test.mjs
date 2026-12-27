@@ -25,8 +25,9 @@ test('invitation attaches membership through the permission-checked RPC and comp
 
 test('invitation function is configured to verify JWT and only reflects explicitly allowed CORS origins',()=>{
  assert.match(config,/\[functions\.invite-tenant-staff\][\s\S]*verify_jwt = true/);
- assert.match(fn,/const previewOrigin = "https:\/\/hojreh38-accounting-preview\.rahavard\.workers\.dev"/);
- assert.match(fn,/origin === previewOrigin \|\| origin === configuredOrigin/);
+ assert.match(fn,/https:\/\/hojreh38-accounting-preview\.rahavard\.workers\.dev/);
+ assert.match(fn,/https:\/\/ideh-novin-hojreh38\.onrender\.com/);
+ assert.match(fn,/allowedOrigins\.has\(origin\) \|\| origin === configuredOrigin/);
  assert.match(fn,/Access-Control-Allow-Origin/);
  assert.doesNotMatch(fn,/Access-Control-Allow-Origin["']?\s*:\s*["']\*["']/);
 });
