@@ -15,7 +15,7 @@ test('owned purchases initialize remaining units and invoice allocation validate
 
 test('UI supports owned purchase intake and mixed inventory invoice lines',()=>{
   assert.match(app,/record_own_purchase/);
-  assert.match(app,/source_type:'own_purchase'/);
+  assert.match(app,/value="own_purchase"/);
   assert.match(app,/own_purchase_id/);
   assert.match(app,/remaining_units/);
 });
