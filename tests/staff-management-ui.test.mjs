@@ -16,3 +16,10 @@ test('custom permission editor exposes only the supported permission catalog',()
  assert.match(app,/ذخیره اختیارات/);
  assert.match(app,/manager.*accountant/);
 });
+
+test('manager can inspect staff devices and revoke sessions or individual devices',()=>{
+ assert.match(app,/device_registry/);
+ assert.match(app,/revoke_tenant_member_sessions/);
+ assert.match(app,/set_tenant_device_status/);
+ assert.match(app,/لغو همه نشست‌ها/);
+});
