@@ -56,12 +56,12 @@ begin
   end if;
   insert into public.own_purchases(
     tenant_id,supplier_party_id,product_id,origin,purchased_at,weight_kg,units,
-    unit_cost,additional_costs,total_cost,remaining_weight_kg,remaining_units,
+    unit_cost,additional_costs,remaining_weight_kg,remaining_units,
     status,notes,created_by,idempotency_key
   ) values(
     p_tenant_id,p_supplier_party_id,p_product_id,nullif(trim(p_origin),''),
     coalesce(p_purchased_at,now()),round(p_weight_kg,3),round(coalesce(p_units,0),3),
-    round(p_unit_cost,2),round(coalesce(p_additional_costs,0),2),v_total,
+    round(p_unit_cost,2),round(coalesce(p_additional_costs,0),2),
     round(p_weight_kg,3),round(coalesce(p_units,0),3),'in_stock',
     nullif(trim(p_notes),''),auth.uid(),v_key
   ) returning id into v_id;
