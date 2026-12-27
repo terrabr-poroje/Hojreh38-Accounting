@@ -23,3 +23,10 @@ test('manager can inspect staff devices and revoke sessions or individual device
  assert.match(app,/set_tenant_device_status/);
  assert.match(app,/لغو همه نشست‌ها/);
 });
+
+test('users can request and complete self-service password recovery',()=>{
+ assert.match(app,/resetPasswordForEmail/);
+ assert.match(app,/event==='PASSWORD_RECOVERY'/);
+ assert.match(app,/auth\.updateUser\(\{password:newPassword\}\)/);
+ assert.match(app,/فراموشی رمز عبور/);
+});
