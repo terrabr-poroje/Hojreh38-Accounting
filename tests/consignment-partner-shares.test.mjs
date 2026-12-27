@@ -20,3 +20,11 @@ test('partner shares cannot be changed after posted sales and function is authen
  assert.match(sql,/revoke all on function public\.set_consignment_partner_shares[\s\S]*?from public/i);
  assert.match(sql,/grant execute on function public\.set_consignment_partner_shares[\s\S]*?to authenticated/i);
 });
+
+test('waybill UI can configure partner shares before sale and explains the commission basis',()=>{
+ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+ assert.match(app,/set_consignment_partner_shares/);
+ assert.match(app,/partnerForm\.parts\.map/);
+ assert.match(app,/سهم از حق‌العمل/);
+ assert.match(app,/حداکثر ۱۰۰٪/);
+});
