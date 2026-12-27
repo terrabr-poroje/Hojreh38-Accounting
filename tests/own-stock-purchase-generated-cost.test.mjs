@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql = readFileSync(new URL('../supabase/migrations/20261227002400_fix_generated_own_purchase_cost_column.sql', import.meta.url), 'utf8');
+const sql = readFileSync(new URL('../supabase/migrations/20261227002500_fix_generated_own_purchase_cost_column.sql', import.meta.url), 'utf8');
 
 test('owned-stock purchase writes remaining weight and unit balances but leaves generated total_cost to PostgreSQL', () => {
   assert.match(sql, /unit_cost,additional_costs,remaining_weight_kg,remaining_units/i);
