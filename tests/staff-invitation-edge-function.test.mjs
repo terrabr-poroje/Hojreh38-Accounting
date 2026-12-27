@@ -5,7 +5,7 @@ const fn=readFileSync(new URL('../supabase/functions/invite-tenant-staff/index.t
 
 test('staff invitation requires a verified session and active tenant manager',()=>{
  assert.match(fn,/auth\.getUser\(\)/);
- assert.match(fn,/role_code","manager"/);
+ assert.match(fn,/eq\("role_code", "manager"\)/);
  assert.match(fn,/Only an active tenant manager can invite staff/);
  assert.match(fn,/staff_profiles/);
 });
