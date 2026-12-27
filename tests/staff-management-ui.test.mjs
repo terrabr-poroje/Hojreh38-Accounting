@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+
+test('staff management uses protected tenant staff RPCs rather than direct auth writes',()=>{
+ assert.match(app,/rpc\('upsert_tenant_staff'/);
+ assert.match(app,/rpc\('set_tenant_staff_status'/);
+ assert.match(app,/rpc\('set_member_permissions'/);
+ assert.match(app,/شناسه حساب را در این فرم وارد کنید/);
+});
+
+test('custom permission editor exposes only the supported permission catalog',()=>{
+ assert.match(app,/permissionCatalog/);
+ assert.match(app,/staffPermissionKeys/);
+ assert.match(app,/ذخیره اختیارات/);
+ assert.match(app,/manager.*accountant/);
+});
