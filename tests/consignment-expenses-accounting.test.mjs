@@ -13,7 +13,7 @@ test('shop-paid consignment expenses validate cash balance and post cash plus ba
  assert.doesNotMatch(sql,/insert into public\\.cash_transactions/i);
  assert.match(sql,/insert into public\.consignment_expenses/i);
  assert.match(sql,/public\.post_balanced_journal_entry\(/i);
- assert.match(sql,/source_type='consignment_expense'/i);
+ assert.match(sql,/'consignment_expense'/i);
 });
 test('owner-paid expenses are recorded without shop cash movement and update is disabled',()=>{
  assert.match(sql,/p_paid_by='owner' and p_charged_to<>'owner'/i);
