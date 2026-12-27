@@ -113,10 +113,10 @@ function App() {
     return ()=>subscription.unsubscribe()
   },[])
   useEffect(()=>{if(session) void load()},[session,load])
-  const laborRateForDate=(date:string)=>laborRates.find(r=>r.is_active&&r.effective_from<=date+'T23:59:59'&&(!r.effective_to||r.effective_to>date+'T23:59:59'))||laborRates[0]
+  const laborRateForDate=(at:string)=>{const timestamp=new Date(at).getTime();return laborRates.find(r=>r.is_active&&new Date(r.effective_from).getTime()<=timestamp&&(!r.effective_to||new Date(r.effective_to).getTime()>timestamp))||laborRates[0]}
   const invoiceWeightFor=(invoice:Invoice)=>Number(invoice.lines?.reduce((sum,line)=>sum+Number(line.net_weight_kg||0),0)||0)
-  const invoiceLaborQuoteFor=(invoice:Invoice)=>{const rate=laborRateForDate(dateTehran(invoice.invoice_at));if(!rate)return 0;const weight=invoiceWeightFor(invoice);return weight>=Number(rate.weight_threshold_kg)?Number(rate.rate_at_or_above):Number(rate.rate_below_threshold)}
-  const activeLaborRate=laborRateForDate(todayTehran())
+  const invoiceLaborQuoteFor=(invoice:Invoice)=>{const rate=laborRateForDate(invoice.invoice_at);if(!rate)return 0;const weight=invoiceWeightFor(invoice);return weight>=Number(rate.weight_threshold_kg)?Number(rate.rate_at_or_above):Number(rate.rate_below_threshold)}
+  const activeLaborRate=laborRateForDate(new Date().toISOString())
   const invoiceFormWeight=invoiceForm.lines.reduce((sum,line)=>sum+Number(line.weight_kg||0),0)
   const invoiceLaborQuote=activeLaborRate?(invoiceFormWeight>=Number(activeLaborRate.weight_threshold_kg)?Number(activeLaborRate.rate_at_or_above):Number(activeLaborRate.rate_below_threshold)):0
   const invoiceLaborAmount=invoiceForm.invoice_kind==='credit'&&activeLaborRate?.credit_invoice_mode==='aggregate_after_day'?0:invoiceLaborQuote
