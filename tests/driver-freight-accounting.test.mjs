@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const freight=readFileSync(new URL('../supabase/migrations/20261227009400_accounted_driver_freight_workflow.sql',import.meta.url),'utf8');
-const settlement=readFileSync(new URL('../supabase/migrations/20261227003800_deduct_driver_freight_from_owner_settlement.sql',import.meta.url),'utf8');
+const settlement=readFileSync(new URL('../supabase/migrations/20261227004200_deduct_driver_freight_from_owner_settlement.sql',import.meta.url),'utf8');
 const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 
 test('driver freight assignment creates a payable and supports partial payments',()=>{
