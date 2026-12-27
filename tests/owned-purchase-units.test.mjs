@@ -7,7 +7,7 @@ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 
 test('owned purchases initialize remaining units and invoice allocation validates and decrements them',()=>{
   assert.match(migration,/add column if not exists remaining_units numeric\(14,3\) not null default 0/i);
-  assert.match(migration,/remaining_units,unit_cost/i);
+  assert.match(migration,/remaining_weight_kg,remaining_units,status/i);
   assert.match(migration,/v_units>v_purchase\.remaining_units/i);
   assert.match(migration,/remaining_units=v_remaining_units/i);
   assert.match(migration,/v_remaining<=0 and v_remaining_units<=0/i);
