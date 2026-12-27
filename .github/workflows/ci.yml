@@ -10,21 +10,33 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    env:
-      VITE_SUPABASE_URL: ${{ secrets.RELEASE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.RELEASE_SUPABASE_PUBLISHABLE_KEY }}
-      VITE_TENANT_ID: ${{ secrets.RELEASE_TENANT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # These are public browser configuration values, not server secrets.
+      # Keep service-role/secret keys out of this file and out of VITE_* variables.
+      - name: Load public Supabase client configuration
+        shell: bash
+        run: |
+          while IFS='=' read -r name value; do
+            case "$name" in
+              VITE_SUPABASE_URL|VITE_SUPABASE_PUBLISHABLE_KEY|VITE_TENANT_ID)
+                if [ -z "$value" ]; then
+                  echo "Missing $name in .env.example" >&2
+                  exit 1
+                fi
+                printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+                ;;
+            esac
+          done < .env.example
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - name: Upload production build artifact
-        if: ${{ env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_PUBLISHABLE_KEY != '' && env.VITE_TENANT_ID != '' }}
+        if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v4
         with:
           name: ideh-novin-release-candidate-dist
