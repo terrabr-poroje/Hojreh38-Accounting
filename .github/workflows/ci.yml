@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -18,3 +19,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Upload production build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ideh-novin-web-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
