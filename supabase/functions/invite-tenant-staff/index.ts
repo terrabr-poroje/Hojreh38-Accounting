@@ -1,10 +1,13 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const previewOrigin = "https://hojreh38-accounting-preview.rahavard.workers.dev";
+const allowedOrigins = new Set([
+  "https://hojreh38-accounting-preview.rahavard.workers.dev",
+  "https://ideh-novin-hojreh38.onrender.com",
+]);
 const allowedOrigin = (req: Request) => {
   const origin = req.headers.get("Origin");
   const configuredOrigin = Deno.env.get("APP_ORIGIN");
-  return origin && (origin === previewOrigin || origin === configuredOrigin) ? origin : null;
+  return origin && (allowedOrigins.has(origin) || origin === configuredOrigin) ? origin : null;
 };
 const headersFor = (req: Request) => {
   const origin = allowedOrigin(req);
