@@ -10,6 +10,10 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.RELEASE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.RELEASE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_TENANT_ID: ${{ secrets.RELEASE_TENANT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +24,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Upload production build artifact
+        if: ${{ env.VITE_SUPABASE_URL != '' && env.VITE_SUPABASE_PUBLISHABLE_KEY != '' && env.VITE_TENANT_ID != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ideh-novin-web-dist
