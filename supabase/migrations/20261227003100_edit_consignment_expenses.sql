@@ -22,6 +22,9 @@ begin
    if p_paid_by<>'shop' or p_cash_account_id is distinct from v_old.cash_account_id then
      raise exception 'روش یا حساب پرداخت هزینه پرداخت‌شده حجره قابل تغییر مستقیم نیست؛ ابتدا سند اصلاحی ثبت کنید';
    end if;
+   if p_charged_to is distinct from v_old.charged_to or p_expense_type is distinct from v_old.expense_type or p_incurred_at::date is distinct from v_old.incurred_at::date then
+     raise exception 'نوع، تاریخ و ذی‌نفع هزینه پرداخت‌شده حجره از طریق ویرایش ساده تغییر نمی‌کند؛ سند اصلاحی جداگانه لازم است';
+   end if;
    v_delta:=v_new_amount-v_old.amount;
    if v_delta<>0 then
     select ca.chart_account_id,round(ca.opening_balance+coalesce((select sum(case when ct.transaction_type='in' then ct.amount else -ct.amount end) from public.cash_transactions ct where ct.tenant_id=ca.tenant_id and ct.cash_account_id=ca.id),0),2)
