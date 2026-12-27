@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const fn=readFileSync(new URL('../supabase/functions/invite-tenant-staff/index.ts',import.meta.url),'utf8');
+const config=readFileSync(new URL('../supabase/config.toml',import.meta.url),'utf8');
 
 test('staff invitation requires a verified session and active tenant manager',()=>{
  assert.match(fn,/auth\.getUser\(\)/);
@@ -20,4 +21,10 @@ test('invitation attaches membership through the permission-checked RPC and comp
  assert.match(fn,/upsert_tenant_staff/);
  assert.match(fn,/deleteUser\(invited\.user\.id\)/);
  assert.match(fn,/SUPABASE_SERVICE_ROLE_KEY/);
+});
+
+test('invitation function is configured to verify JWT and does not allow wildcard CORS',()=>{
+ assert.match(config,/\[functions\.invite-tenant-staff\][\s\S]*verify_jwt = true/);
+ assert.match(fn,/Deno\.env\.get\("APP_ORIGIN"\) \?\? "null"/);
+ assert.doesNotMatch(fn,/Access-Control-Allow-Origin["']?\s*:\s*["']\*["']/);
 });
