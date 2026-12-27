@@ -1,0 +1,4 @@
+project_id = "xicglxjoyuqfpzznnkai"
+
+[functions.invite-tenant-staff]
+verify_jwt = true
