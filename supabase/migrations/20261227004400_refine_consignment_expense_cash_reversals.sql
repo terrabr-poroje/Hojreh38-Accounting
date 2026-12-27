@@ -63,7 +63,7 @@ $function$;
 create or replace function public.update_consignment_expense(
  p_tenant_id uuid,p_expense_id uuid,p_expense_type text,p_amount numeric,p_paid_by text,p_charged_to text,
  p_cash_account_id uuid,p_incurred_at timestamptz,p_receipt_no text,p_notes text,p_idempotency_key text
-) returns uuid language plpgsql security definer set search_path=public,private,pg_temp as $
+) returns uuid language plpgsql security definer set search_path=public,private,pg_temp as $function$
 declare
  v_old public.consignment_expenses%rowtype; v_new_amount numeric(20,2):=round(coalesce(p_amount,0),2);
  v_cash_balance numeric(20,2); v_cash_chart uuid; v_offset uuid; v_expense_code text;
@@ -111,7 +111,7 @@ begin
  journal_entry_id=case when v_journal is not null then v_journal else journal_entry_id end
  where id=p_expense_id and tenant_id=p_tenant_id;
  return p_expense_id;
-end $$;
+end $function$;
 
 drop policy if exists consignment_expenses_tenant_update on public.consignment_expenses;
 revoke all on function public.update_consignment_expense(uuid,uuid,text,numeric,text,text,uuid,timestamptz,text,text,text) from public;
