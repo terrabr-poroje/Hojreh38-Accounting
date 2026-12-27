@@ -17,3 +17,9 @@ test('credit labor is deferred to a daily aggregate and closed with a daily summ
  assert.match(app,/selectedCreditLaborTotal/);
  assert.match(app,/کارگری روزانه/);
 });
+
+test('daily labor closure can be reopened only with a reason',()=>{
+ assert.match(app,/reopen_daily_labor_closure/);
+ assert.match(app,/laborReopenReason\.trim\(\)\.length<5/);
+ assert.match(app,/بازگشایی با دلیل/);
+});
