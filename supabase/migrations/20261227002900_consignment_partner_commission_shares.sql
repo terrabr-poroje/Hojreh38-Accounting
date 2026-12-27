@@ -68,6 +68,9 @@ do $$
 declare
   v_def text;
   v_next text;
+  v_start integer;
+  v_end integer;
+  v_tail text;
   v_old_declare text;
   v_new_declare text;
   v_old_account text;
@@ -84,10 +87,15 @@ begin
   v_new_account:=v_old_account||chr(10)||'  select id into v_partner_account from public.chart_of_accounts where tenant_id=v_tenant_id and account_code=''2300'' and is_active and allow_posting;';
   v_next:=replace(v_next,v_old_account,v_new_account);
 
-  v_old_commission:='if v_commission>0 then v_lines:=v_lines||jsonb_build_array(jsonb_build_object(''account_id'',v_commission_account,''debit'',0,''credit'',v_commission,''consignment_id'',v_sale.consignment_id,''memo'',''درآمد حق‌العمل فروش'')); end if;';
+  v_start:=strpos(v_next,'if v_commission>0 then');
+  if v_start=0 then raise exception 'commission block start not found'; end if;
+  v_tail:=substring(v_next from v_start);
+  v_end:=strpos(v_tail,'end if;')+length('end if;');
+  if v_end<=length('end if;') then raise exception 'commission block end not found'; end if;
   v_new_commission:='
     select coalesce(sum(cp.share_percent),0),count(*) into v_partner_percent,v_partner_count
     from public.consignment_partners cp where cp.tenant_id=v_tenant_id and cp.consignment_id=v_sale.consignment_id;
+    if v_partner_percent>100 then raise exception ''مجموع سهم شرکا از ۱۰۰ درصد بیشتر است''; end if;
     v_partner_total:=round(v_commission*v_partner_percent/100,2);
     v_partner_remaining:=v_partner_total;
     v_partner_index:=0;
@@ -115,7 +123,7 @@ begin
         ''consignment_id'',v_sale.consignment_id,''memo'',''درآمد خالص حق‌العمل پس از سهم شرکا''
       ));
     end if;';
-  v_next:=replace(v_next,v_old_commission,v_new_commission);
+  v_next:=substring(v_next from 1 for v_start-1)||v_new_commission||substring(v_next from v_start+v_end);
   if v_next=v_def or position(v_new_declare in v_next)=0 or position(v_new_commission in v_next)=0 then
     raise exception 'partner commission allocation patch did not match invoice function';
   end if;
