@@ -22,7 +22,7 @@ type JournalLineRow = {line_no:number;account_code:string;account_name:string;pa
 type ProfitLossRow = {account_id:string;account_code:string;account_name:string;account_class:string;debit:number;credit:number;net_amount:number}
 type BalanceSheetRow = {account_id:string|null;account_code:string;account_name:string;account_class:string;balance:number}
 type FinancialPeriod = {id:string;period_name:string;starts_on:string;ends_on:string;status:string;closed_at:string|null;close_note:string|null;reopened_at:string|null;reopen_reason:string|null}
-type ConsignmentExpense = {id:string;consignment_id:string;expense_type:string;amount:number;paid_by:string;charged_to:string;incurred_at:string;receipt_no:string|null;notes:string|null}
+type ConsignmentExpense = {id:string;consignment_id:string;expense_type:string;amount:number;paid_by:string;charged_to:string;incurred_at:string;receipt_no:string|null;notes:string|null;cash_account_id:string|null}
 type ConsignmentPartnerShare = {id:string;consignment_id:string;partner_party_id:string;share_percent:number}
 type DriverFreightPayment = {id:string;consignment_id:string;driver_party_id:string;amount:number;paid_at:string;cash_account_id:string|null;notes:string|null}
 type LaborRate = {id:string;effective_from:string;effective_to:string|null;weight_threshold_kg:number;rate_at_or_above:number;rate_below_threshold:number;credit_invoice_mode:string;is_active:boolean}
@@ -93,7 +93,7 @@ function App() {
     setAccounts((a.data||[]) as typeof accounts); setChartAccounts((coa.data||[]) as ChartAccount[]); setCashMovements((tx.data||[]) as CashMovement[]); setCashBalances((balances.data||[]) as CashBalance[]); setPettyFunds((pf.data||[]) as PettyFund[]); setStaffUsers((staff.data||[]) as typeof staffUsers); setCashClosures((closures.data||[]) as CashClosure[]); setSettings(st.data)
     const periodResult=await supabase.from('financial_periods').select('id,period_name,starts_on,ends_on,status,closed_at,close_note,reopened_at,reopen_reason').eq('tenant_id',tenantId).order('starts_on',{ascending:false}).limit(100)
     if(periodResult.error)notify('خطا در دریافت دوره‌های مالی: '+periodResult.error.message);else setFinancialPeriods((periodResult.data||[]) as FinancialPeriod[])
-    const expenseResult=await supabase.from('consignment_expenses').select('id,consignment_id,expense_type,amount,paid_by,charged_to,incurred_at,receipt_no,notes').eq('tenant_id',tenantId).order('incurred_at',{ascending:false}).limit(500)
+    const expenseResult=await supabase.from('consignment_expenses').select('id,consignment_id,expense_type,amount,paid_by,charged_to,incurred_at,receipt_no,notes,cash_account_id').eq('tenant_id',tenantId).order('incurred_at',{ascending:false}).limit(500)
     if(expenseResult.error)notify('خطا در دریافت هزینه‌های بارنامه: '+expenseResult.error.message);else setConsignmentExpenses((expenseResult.data||[]) as ConsignmentExpense[])
     const partnerResult=await supabase.from('consignment_partners').select('id,consignment_id,partner_party_id,share_percent').eq('tenant_id',tenantId).limit(1000)
     if(partnerResult.error)notify('خطا در دریافت سهم شرکا: '+partnerResult.error.message);else setPartnerShares((partnerResult.data||[]) as ConsignmentPartnerShare[])
