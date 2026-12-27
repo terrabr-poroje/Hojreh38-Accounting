@@ -14,7 +14,7 @@ test('driver freight assignment creates a payable and supports partial payments'
 
 test('owner-charged freight reduces the owner settlement amount once',()=>{
   assert.match(settlement,/v_owner_freight/);
-  assert.match(settlement,/v_consignment\.freight_charged_to='owner'/);
+  assert.match(settlement,/v_consignment\.freight_charged_to=''owner''/);
   assert.match(settlement,/v_owner_expenses-v_owner_freight/);
 });
 
