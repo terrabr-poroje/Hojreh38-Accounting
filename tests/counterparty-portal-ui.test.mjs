@@ -5,7 +5,7 @@ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 
 test('counterparty portal route works without staff login and reads only token-scoped snapshot',()=>{
- assert.match(app,/new URLSearchParams\(window\.location\.search\)\.get\('portal'\)/);
+ assert.match(app,/new URLSearchParams\(window\.location\.hash\.slice\(1\)\)\.get\('portal'\)/);
  assert.match(app,/get_counterparty_portal_snapshot/);
  assert.match(app,/if\(portalToken\)return <CounterpartyPortal token=\{portalToken\}\/>/);
 });
