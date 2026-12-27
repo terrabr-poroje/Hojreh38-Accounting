@@ -23,8 +23,10 @@ test('invitation attaches membership through the permission-checked RPC and comp
  assert.match(fn,/SUPABASE_SERVICE_ROLE_KEY/);
 });
 
-test('invitation function is configured to verify JWT and does not allow wildcard CORS',()=>{
+test('invitation function is configured to verify JWT and only reflects explicitly allowed CORS origins',()=>{
  assert.match(config,/\[functions\.invite-tenant-staff\][\s\S]*verify_jwt = true/);
- assert.match(fn,/Deno\.env\.get\("APP_ORIGIN"\) \?\? "null"/);
+ assert.match(fn,/const previewOrigin = "https:\/\/hojreh38-accounting-preview\.rahavard\.workers\.dev"/);
+ assert.match(fn,/origin === previewOrigin \|\| origin === configuredOrigin/);
+ assert.match(fn,/Access-Control-Allow-Origin/);
  assert.doesNotMatch(fn,/Access-Control-Allow-Origin["']?\s*:\s*["']\*["']/);
 });
