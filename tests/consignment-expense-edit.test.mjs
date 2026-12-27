@@ -1,3 +1,3 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-const sql=readFileSync(new URL('../supabase/migrations/20261227003100_edit_consignment_expenses.sql',import.meta.url),'utf8');
+const sql=readFileSync(new URL('../supabase/migrations/20261227004100_edit_consignment_expenses.sql',import.meta.url),'utf8');
 test('expense edits require update permission and preserve posted cash history through delta adjustments',()=>{assert.match(sql,/consignment_expenses','update/);assert.match(sql,/consignment_expense_adjustment/);assert.match(sql,/v_delta:=v_new_amount-v_old\.amount/);assert.match(sql,/موجودی حساب برای افزایش هزینه کافی نیست/);assert.match(sql,/روش یا حساب پرداخت هزینه پرداخت‌شده حجره قابل تغییر مستقیم نیست/);});
